@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - จองคิว</title>
+</head>
+<body>
+    <div style="text-align: center; margin-top: 50px;">
+        <h1>สวัสดีคุณ <span id="userDisplayName"></span></h1>
+        <p>ยินดีต้อนรับสู่ระบบจองคิวอัจฉริยะ</p>
+        
+        <div id="queueStatus" style="margin: 20px; font-size: 24px; color: blue;">
+            </div>
+
+        <button onclick="takeQueue()" style="padding: 20px; font-size: 20px; cursor: pointer;">
+            🎟️ กดรับคิวใหม่
+        </button>
+
+        <br><br>
+        <button onclick="logout()">ออกจากระบบ</button>
+    </div>
+
+    <script>
+        // 1. ตรวจสอบว่าล็อกอินหรือยัง
+        const user = localStorage.getItem('currentUser');
+        if (!user) {
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('userDisplayName').innerText = user;
+        }
+
+        async function takeQueue() {
+            const user = localStorage.getItem('currentUser');
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/take-queue', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('queueStatus').innerHTML = `
+                        <div style="border: 2px dashed blue; padding: 10px;">
+                            คิวของคุณคือเลขที่: <br>
+                            <strong style="font-size: 48px;">${result.queueNumber}</strong>
+                        </div>
+                    `;
+                    alert('จองคิวสำเร็จ!');
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                alert('ติดต่อ Server ไม่ได้');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ระบบพนักงาน - เรียกคิว</title>
+</head>
+<body style="text-align:center; padding-top:100px;">
+    <h1>แผงควบคุมพนักงาน (Admin)</h1>
+    <button onclick="callNext()" style="padding: 30px 60px; font-size: 30px; background: orange; cursor: pointer;">
+        🔔 เรียกคิวถัดไป (Next Queue)
+    </button>
+
+    <script>
+        async function callNext() {
+            const res = await fetch('http://localhost:3000/api/stores/shop-001/next-queue', { method: 'POST' });
+            const data = await res.json();
+            if (data.success) {
+                alert('เรียกคิวสำเร็จ!');
+            } else {
+                alert(data.message);
+            }
+        }
+    </script>
+</body>
+</html>

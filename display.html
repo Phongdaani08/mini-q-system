@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Queue Display - หน้าร้าน</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #222; color: white; padding-top: 100px; }
+        .box { border: 5px solid #007bff; display: inline-block; padding: 50px; border-radius: 20px; }
+        .number { font-size: 150px; font-weight: bold; color: #00ff00; margin: 0; }
+        .label { font-size: 30px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div class="label">คิวที่กำลังเรียก</div>
+        <p id="currentQueue" class="number">--</p>
+        <hr>
+        <div class="label">คิวล่าสุดที่ออกตั๋ว: <span id="lastQueue">--</span></div>
+    </div>
+
+    <script>
+        async function updateDisplay() {
+            try {
+                const response = await fetch('http://localhost:3000/api/stores/shop-001/status');
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('currentQueue').innerText = data.current;
+                    document.getElementById('lastQueue').innerText = data.last;
+                }
+            } catch (e) { console.error("Update failed"); }
+        }
+
+        // อัปเดตทุกๆ 3 วินาที
+        setInterval(updateDisplay, 3000);
+        updateDisplay();
+    </script>
+</body>
+</html>
